@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>免费行动诊断表 · 先找到你行动失败的真正原因</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:           #14110f;
+    --paper:        #faf6ef;
+    --paper-2:      #f3ecdd;
+    --paper-3:      #ece2cc;
+    --ink:          #1a1614;
+    --ink-2:        #3d342c;
+    --ink-3:        #6b5e52;
+    --ink-4:        #9a8d7e;
+    --line:         #e4d8c2;
+    --line-2:       #d6c6a8;
+    --gold:         #b08962;
+    --gold-deep:    #8c6a47;
+    --gold-soft:    #d9bf95;
+    --warn:         #c0533a;
+    --warn-soft:    #d6755b;
+    --ok:           #6f8a55;
+    --shadow:       0 30px 80px -30px rgba(0,0,0,.55), 0 8px 22px -10px rgba(0,0,0,.35);
+    --radius:       18px;
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  html,body{ margin:0; padding:0 }
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(900px 600px at 20% -10%, rgba(176,137,98,.08), transparent 60%),
+      radial-gradient(700px 500px at 110% 110%, rgba(176,137,98,.06), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    padding: clamp(16px, 3vw, 40px);
+    display:flex;
+    justify-content:center;
+  }
+
+  .stage{
+    width:min(880px, 100%);
+    background:var(--paper);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    position:relative;
+    isolation:isolate;
+  }
+  .stage::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(rgba(120,90,60,.06) 1px, transparent 1px);
+    background-size: 4px 4px;
+    pointer-events:none;
+    opacity:.45;
+    z-index:0;
+  }
+
+  /* ───── header ───── */
+  .top{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 28px 0;
+    position:relative; z-index:1;
+  }
+  .step-badge{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--ink); color:#fff;
+    padding:6px 12px; border-radius:8px;
+    font-family:"Noto Serif SC", serif;
+    font-weight:700; font-size:14px; letter-spacing:.05em;
+  }
+  .brand{
+    font-size:12px; color:var(--ink-3); letter-spacing:.18em;
+    font-weight:500;
+  }
+
+  /* progress dots */
+  .progress{
+    display:flex; gap:6px; align-items:center;
+    margin: 14px 28px 0;
+    position:relative; z-index:1;
+  }
+  .progress .seg{
+    height:3px; flex:1; border-radius:2px;
+    background:var(--paper-3);
+    overflow:hidden;
+    position:relative;
+  }
+  .progress .seg.done::after,
+  .progress .seg.curr::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg, var(--gold), var(--gold-deep));
+    transform-origin:left;
+    animation:fill .5s ease forwards;
+  }
+  .progress .seg.curr::after{ background:linear-gradient(90deg, var(--gold) 60%, var(--paper-3) 60%); }
+  @keyframes fill{ from{ transform:scaleX(0) } to{ transform:scaleX(1) } }
+
+  /* ───── view ───── */
+  .view{
+    padding: 26px 28px 30px;
+    position:relative; z-index:1;
+    min-height: 460px;
+    display:none;
+    animation:slideIn .35s ease both;
+  }
+  .view.active{ display:block }
+  @keyframes slideIn{
+    from{ opacity:0; transform:translateY(8px) }
+    to  { opacity:1; transform:translateY(0) }
+  }
+
+  h1.title{
+    font-family:"Noto Serif SC", serif;
+    font-weight:900;
+    font-size: clamp(30px, 4.6vw, 44px);
+    line-height:1.15;
+    letter-spacing:.02em;
+    margin: 14px 0 8px;
+    color:var(--ink);
+  }
+  .subtitle{
+    font-family:"Noto Serif SC", serif;
+    font-weight:500;
+    font-size: clamp(16px, 2.2vw, 19px);
+    color:var(--ink-2);
+    margin:0 0 14px;
+  }
+  .lede{
+    color:var(--ink-3);
+    font-size:14px;
+    margin:0 0 26px;
+    max-width: 520px;
+  }
+
+  .h-section{
+    display:flex; align-items:center; gap:10px;
+    margin: 6px 0 18px;
+  }
+  .h-section .bar{ width:3px; height:18px; background:var(--gold); border-radius:2px }
+  .h-section .label{
+    font-family:"Noto Serif SC", serif;
+    font-weight:700; font-size:17px; color:var(--ink);
+  }
+  .h-section .hint{ margin-left:auto; font-size:12px; color:var(--ink-4) }
+
+  /* category header (used in scenarios) */
+  .cat-head{
+    display:flex; align-items:center; gap:8px;
+    margin: 18px 0 8px;
+    font-family:"Noto Serif SC", serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--gold-deep);
+    letter-spacing:.05em;
+  }
+  .cat-head .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px;
+    border-radius:50%;
+    background:var(--paper-3);
+    font-size:11px; color:var(--ink-2);
+    font-family:"Noto Sans SC", sans-serif;
+  }
+  .cat-head::after{
+    content:""; flex:1; height:1px; background:var(--line);
+    margin-left:6px;
+  }
+  .cat-head:first-of-type{ margin-top:6px }
+
+  /* ───── cover meta cards ───── */
+  .cover-grid{
+    display:grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap:10px;
+    margin-top: 18px;
+  }
+  @media (max-width:640px){ .cover-grid{ grid-template-columns: repeat(2, 1fr) } }
+  .meta-card{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 14px 12px;
+  }
+  .meta-card .ic{
+    width:34px; height:34px; border-radius:10px;
+    background:var(--paper); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--gold-deep);
+    margin-bottom:10px;
+  }
+  .meta-card .t{ font-weight:700; font-size:14px; color:var(--ink) }
+  .meta-card .d{ font-size:12px; color:var(--ink-3); margin-top:2px; line-height:1.5 }
+
+  /* ───── form fields ───── */
+  .field{ margin-bottom: 22px }
+  .field label.q{
+    display:block;
+    font-family:"Noto Serif SC", serif;
+    font-weight:700; font-size:16px;
+    color:var(--ink);
+    margin-bottom:8px;
+  }
+  .field .hint{
+    font-size:12px; color:var(--ink-4); margin-bottom:8px;
+  }
+  textarea, input[type=text]{
+    width:100%; resize:vertical;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    font: inherit; color:var(--ink);
+    transition: border-color .2s, background .2s;
+    font-family: inherit;
+  }
+  textarea{ min-height:64px }
+  textarea:focus, input[type=text]:focus{
+    outline:none; border-color:var(--gold); background:#fff;
+  }
+
+  /* emotion chips */
+  .chips{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 14px;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius: 999px;
+    font-size:13px; color:var(--ink-2);
+    cursor:pointer;
+    transition: all .15s;
+    user-select:none;
+  }
+  .chip:hover{ border-color:var(--line-2); background:var(--paper-3) }
+  .chip input{ display:none }
+  .chip.on{
+    background:var(--ink); color:#fff; border-color:var(--ink);
+  }
+  .chip .emoji{ font-size:14px }
+
+  /* checkbox cards */
+  .checks{
+    display:grid; grid-template-columns: 1fr 1fr; gap:8px;
+  }
+  @media (max-width:640px){ .checks{ grid-template-columns: 1fr } }
+  .check{
+    display:flex; align-items:flex-start; gap:10px;
+    padding:11px 13px;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:12px;
+    cursor:pointer;
+    transition: all .18s ease;
+    user-select:none;
+  }
+  .check:hover{ border-color:var(--line-2); background:var(--paper-3) }
+  .check .box{
+    width:18px; height:18px; flex:0 0 18px;
+    border:1.5px solid var(--ink-3);
+    border-radius:5px;
+    margin-top:2px;
+    display:flex; align-items:center; justify-content:center;
+    color:transparent;
+    transition: all .18s;
+    background:#fff;
+  }
+  .check input{ display:none }
+  .check input:checked + .box{
+    background:var(--ink); border-color:var(--ink); color:#fff;
+  }
+  .check input:checked ~ .text{ color:var(--ink); font-weight:500 }
+  .check.checked{ border-color:var(--gold); background:#fff }
+  .check .text{ font-size:13.5px; color:var(--ink-2); line-height:1.5 }
+
+  /* selected counter pill */
+  .count-pill{
+    display:inline-block;
+    padding:3px 10px;
+    background:var(--ink);
+    color:#fff;
+    border-radius:999px;
+    font-size:11px;
+    margin-left:8px;
+  }
+
+  /* MAP rating */
+  .rate-block{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:10px;
+  }
+  .rate-q{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; flex-wrap:wrap;
+  }
+  .rate-q .qt{
+    font-family:"Noto Serif SC", serif;
+    font-weight:700; font-size:15px; color:var(--ink);
+    flex:1; min-width:200px;
+  }
+  .rate-q .qt small{
+    display:block; font-family:"Noto Sans SC",sans-serif;
+    font-size:12px; color:var(--ink-4); font-weight:400; margin-top:2px;
+  }
+  .rate-q .qt .dim-tag{
+    display:inline-block;
+    padding:2px 8px;
+    background:var(--paper-3);
+    color:var(--gold-deep);
+    border-radius:6px;
+    font-size:10px;
+    font-family:"Noto Sans SC", sans-serif;
+    font-weight:600;
+    letter-spacing:.1em;
+    margin-right:8px;
+    vertical-align: 2px;
+  }
+  .scale{
+    display:inline-flex; gap:6px;
+  }
+  .scale button{
+    width:36px; height:36px;
+    border-radius:10px;
+    border:1px solid var(--line-2);
+    background:#fff;
+    color:var(--ink-2);
+    font: inherit; font-weight:600;
+    cursor:pointer;
+    transition: all .15s;
+  }
+  .scale button:hover{ border-color:var(--gold); color:var(--gold-deep) }
+  .scale button.on{
+    background:var(--ink); color:#fff; border-color:var(--ink);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px -4px rgba(0,0,0,.4);
+  }
+  .scale-legend{
+    display:flex; justify-content:space-between;
+    font-size:11px; color:var(--ink-4); margin-top:6px;
+    padding: 0 2px;
+  }
+
+  /* ───── actions ───── */
+  .actions{
+    display:flex; gap:10px; align-items:center;
+    margin-top: 26px; flex-wrap:wrap;
+  }
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    font: inherit; font-weight:600;
+    padding: 14px 22px;
+    border-radius: 999px;
+    display:inline-flex; align-items:center; gap:8px;
+    transition: transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:active{ transform:translateY(1px) }
+  .btn-primary{
+    background:var(--ink); color:#fff;
+    box-shadow: 0 8px 22px -10px rgba(0,0,0,.45);
+  }
+  .btn-primary:hover{ background:#000 }
+  .btn-ghost{
+    background:var(--paper-3); color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ background:var(--paper-2); border-color:var(--line-2) }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none }
+
+  .actions .spacer{ flex:1 }
+
+  /* ───── result ───── */
+  .result-head{
+    display:grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap:20px;
+    align-items:stretch;
+    margin-bottom:20px;
+  }
+  @media (max-width:640px){ .result-head{ grid-template-columns: 1fr } }
+
+  .result-summary{
+    background: linear-gradient(160deg, var(--ink) 0%, #2a221c 100%);
+    color:#fff;
+    border-radius: 16px;
+    padding: 22px 22px 20px;
+    position:relative; overflow:hidden;
+  }
+  .result-summary::after{
+    content:""; position:absolute; right:-40px; bottom:-40px;
+    width:160px; height:160px; border-radius:50%;
+    background: radial-gradient(circle, rgba(217,191,149,.25), transparent 70%);
+  }
+  .result-summary .tag{
+    display:inline-block; font-size:11px; letter-spacing:.18em;
+    color: var(--gold-soft); margin-bottom:8px;
+  }
+  .result-summary .key{
+    font-family:"Noto Serif SC", serif; font-weight:900;
+    font-size: clamp(22px, 4vw, 30px); line-height:1.2;
+    margin-bottom: 12px;
+  }
+  .result-summary .key span{ color: var(--gold-soft) }
+  .result-summary .body{
+    font-size:14px; color:#e8ddc9; line-height:1.7;
+    margin:0 0 12px;
+  }
+  .result-summary .sec{
+    font-size:12px; color:#b8a988;
+    padding-top:12px;
+    border-top:1px dashed rgba(217,191,149,.25);
+  }
+  .result-summary .sec b{ color:var(--gold-soft); font-weight:700 }
+
+  .ring-card{
+    background: var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding: 18px;
+    display:flex; gap:18px; align-items:center;
+  }
+  .ring{
+    width:120px; height:120px; flex:0 0 120px;
+    position:relative;
+  }
+  .ring svg{ transform:rotate(-90deg) }
+  .ring .center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+  }
+  .ring .center .lab{ font-size:11px; color:var(--ink-3); letter-spacing:.1em }
+  .ring .center .val{
+    font-family:"Noto Serif SC", serif; font-weight:900;
+    font-size:22px; color:var(--ink); line-height:1;
+  }
+
+  .bars{ flex:1; display:flex; flex-direction:column; gap:6px }
+  .bar-row{ display:flex; align-items:center; gap:10px; font-size:13px }
+  .bar-row .name{ width:52px; color:var(--ink-2); font-size:12px }
+  .bar-row .track{
+    flex:1; height:6px; border-radius:4px; background: var(--paper-3); overflow:hidden;
+  }
+  .bar-row .fill{
+    height:100%; border-radius:4px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+    width:0; transition: width .8s cubic-bezier(.2,.7,.2,1);
+  }
+  .bar-row .num{ font-variant-numeric: tabular-nums; color:var(--ink-3); width:30px; text-align:right; font-size:11px }
+  .bar-row.weak .fill{ background: linear-gradient(90deg, #b65540, #d6755b) }
+  .bar-row.weak2 .fill{ background: linear-gradient(90deg, #c97d4e, #d99c70) }
+
+  /* recommended cards */
+  .reco-section-head{
+    display:flex; align-items:baseline; gap:8px;
+    margin: 0 0 10px;
+    font-family:"Noto Serif SC", serif;
+    font-weight:700; font-size:14px; color:var(--ink-2);
+  }
+  .reco-section-head .small{ font-size:11px; color:var(--ink-4); font-family:"Noto Sans SC", sans-serif; font-weight:400 }
+  .reco-section-head .pill{
+    display:inline-block; padding:1px 8px; border-radius:999px;
+    background:var(--ink); color:#fff; font-size:10px; letter-spacing:.05em;
+    font-family:"Noto Sans SC", sans-serif; font-weight:600;
+  }
+  .reco-section-head .pill.secondary{
+    background:var(--paper-3); color:var(--gold-deep);
+  }
+
+  .recos{
+    display:grid; grid-template-columns: repeat(3,1fr); gap:10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width:640px){ .recos{ grid-template-columns: 1fr 1fr } }
+  .reco{
+    background:#fff; border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    transition: transform .15s, box-shadow .15s;
+    position:relative;
+  }
+  .reco:hover{ transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(0,0,0,.35) }
+  .reco .head{
+    font-family:"Noto Serif SC", serif; font-weight:700;
+    font-size:15px; color:var(--ink);
+    display:flex; align-items:center; gap:8px;
+  }
+  .reco .head .dot{
+    width:8px; height:8px; border-radius:50%;
+    background: var(--gold);
+  }
+  .reco.secondary .head .dot{ background: var(--paper-3); border: 1px solid var(--gold) }
+  .reco .desc{ font-size:12px; color:var(--ink-3); margin-top:4px; line-height:1.5 }
+
+  .next-step{
+    background: linear-gradient(180deg, var(--paper-2), var(--paper-3));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding: 16px 18px;
+    display:flex; align-items:center; gap:14px;
+    margin-top:18px;
+  }
+  .next-step .ico{
+    width:44px; height:44px; border-radius:12px;
+    background:var(--ink); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    flex:0 0 44px;
+  }
+  .next-step .txt{ flex:1; font-size:13px; color:var(--ink-2); line-height:1.6 }
+  .next-step .txt b{ color:var(--ink) }
+
+  /* emotional snapshot in result */
+  .emo-snapshot{
+    background: #fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .emo-snapshot b{ color: var(--ink); font-family:"Noto Serif SC", serif; }
+
+  /* footer note */
+  .footnote{
+    text-align:center;
+    color:var(--ink-4);
+    font-size:11px;
+    padding: 14px 28px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--paper-2);
+    position:relative; z-index:1;
+  }
+
+  /* utility */
+  .row{ display:flex; gap:12px }
+  .row > *{ flex:1 }
+  @media (max-width:640px){ .row{ flex-direction:column } }
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage">
+
+  <header class="top">
+    <div class="step-badge"><span id="stepNum">06</span></div>
+    <div class="brand">行动诊断系统 · v2</div>
+  </header>
+
+  <div class="progress" id="progress">
+    <div class="seg curr"></div>
+    <div class="seg"></div>
+    <div class="seg"></div>
+    <div class="seg"></div>
+    <div class="seg"></div>
+  </div>
+
+  <!-- ────── VIEW 0: COVER ────── -->
+  <section class="view active" data-view="0">
+    <h1 class="title">免费行动诊断表</h1>
+    <p class="subtitle">先找到你行动失败的真正原因</p>
+    <p class="lede">不是你懒，而是动机、难度、提示、反馈、情绪、清晰度里有一个环节出了问题。3 分钟，找到你真正卡在哪。</p>
+
+    <div class="actions" style="margin-top:20px">
+      <button class="btn btn-primary" data-go="1">立即诊断 →</button>
+      <span style="font-size:12px; color:var(--ink-4)">免费 · 六维诊断 · 立刻拿建议</span>
+    </div>
+
+    <div class="h-section" style="margin-top:32px">
+      <span class="bar"></span><span class="label">你会被诊断的 6 个维度</span>
+    </div>
+
+    <div class="cover-grid">
+      <div class="meta-card">
+        <div class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 0-4 4v1a4 4 0 0 0-4 4v3a4 4 0 0 0 4 4v1a4 4 0 0 0 8 0v-1a4 4 0 0 0 4-4v-3a4 4 0 0 0-4-4V6a4 4 0 0 0-4-4z"/></svg>
+        </div>
+        <div class="t">动机是否足够</div>
+        <div class="d">内在驱动是否真的支持你持续。</div>
+      </div>
+      <div class="meta-card">
+        <div class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6-9 5 7 3-4 4 6"/><path d="M3 19h18"/></svg>
+        </div>
+        <div class="t">行动是否太难</div>
+        <div class="d">任务复杂度是否超过当前能力。</div>
+      </div>
+      <div class="meta-card">
+        <div class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+        </div>
+        <div class="t">提示是否清晰</div>
+        <div class="d">是否有明确的触发场景或信号。</div>
+      </div>
+      <div class="meta-card">
+        <div class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+        </div>
+        <div class="t">反馈是否及时</div>
+        <div class="d">完成后是否能感受到"值得重复"。</div>
+      </div>
+      <div class="meta-card">
+        <div class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="t">情绪是否阻塞</div>
+        <div class="d">想到这件事是期待还是压力。</div>
+      </div>
+      <div class="meta-card">
+        <div class="ic">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <div class="t">目标是否清晰</div>
+        <div class="d">是否能描述"做完是什么样"。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────── VIEW 1: 基础信息 + 情绪探测 ────── -->
+  <section class="view" data-view="1">
+    <div class="h-section"><span class="bar"></span><span class="label">第 1 步 · 你的目标 + 此刻的感觉</span><span class="hint">大约 1 分钟</span></div>
+
+    <div class="field">
+      <label class="q">你最近总拖延的目标是什么？</label>
+      <div class="hint">写一句你心里最清楚却一直没开始的事。</div>
+      <textarea id="q-goal" placeholder="例：每周写一篇公众号文章"></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label class="q">这个目标已经拖了多久？</label>
+        <input type="text" id="q-time" placeholder="例：2 个月 / 半年" />
+      </div>
+      <div class="field">
+        <label class="q">你最想改变的原因是什么？</label>
+        <input type="text" id="q-why" placeholder="例：想建立长期影响力" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="q">一想到这件事，你的第一感觉是？<span style="font-weight:400;color:var(--ink-4);font-size:13px">（可多选）</span></label>
+      <div class="hint">凭直觉选，不用想太久——这是最准的信号。</div>
+      <div class="chips" id="emotions"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" data-go="0">← 返回</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" data-go="2">下一步 →</button>
+    </div>
+  </section>
+
+  <!-- ────── VIEW 2: 失败场景（分类）────── -->
+  <section class="view" data-view="2">
+    <div class="h-section">
+      <span class="bar"></span>
+      <span class="label">第 2 步 · 常见失败场景</span>
+      <span class="hint">勾选所有符合你的情况 <span class="count-pill" id="scCount">0</span></span>
+    </div>
+    <p class="lede">这里没有"对错"，只有真实模式。多选、多勾，越准确越好。</p>
+
+    <div id="scenarios"></div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" data-go="1">← 返回</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" data-go="3">下一步 →</button>
+    </div>
+  </section>
+
+  <!-- ────── VIEW 3: 6 维评分 ────── -->
+  <section class="view" data-view="3">
+    <div class="h-section"><span class="bar"></span><span class="label">第 3 步 · 六维评分</span><span class="hint">每项 1–5 分</span></div>
+    <p class="lede">凭直觉打分。最低分的那一两项，就是你最该处理的卡点。</p>
+
+    <div id="rateList"></div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" data-go="2">← 返回</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="goResult" data-go="4">查看诊断结果 →</button>
+    </div>
+  </section>
+
+  <!-- ────── VIEW 4: 结果 ────── -->
+  <section class="view" data-view="4">
+    <div class="h-section" style="margin-bottom:14px"><span class="bar"></span><span class="label">诊断结果</span><span class="hint" id="resultDate"></span></div>
+
+    <div class="result-head">
+      <div class="result-summary">
+        <div class="tag">主要结论</div>
+        <div class="key" id="resKey">—</div>
+        <p class="body" id="resBody">—</p>
+        <div class="sec" id="resSec" style="display:none">
+          <b>次要卡点：</b><span id="resSecText">—</span>
+        </div>
+      </div>
+
+      <div class="ring-card">
+        <div class="ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#ece2cc" stroke-width="10"/>
+            <circle id="ringFG" cx="60" cy="60" r="50" fill="none" stroke="url(#g1)" stroke-width="10"
+              stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round"
+              style="transition: stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)"/>
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#d9bf95"/>
+                <stop offset="100%" stop-color="#8c6a47"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="center">
+            <div class="lab">行动力</div>
+            <div class="val"><span id="ringVal">0</span><small style="font-size:12px;color:var(--ink-3);font-weight:400">/30</small></div>
+          </div>
+        </div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+
+    <div class="emo-snapshot" id="emoSnapshot" style="display:none"></div>
+
+    <div class="reco-section-head">
+      <span class="pill">主卡点</span>
+      <span id="primaryRecoTitle">行动建议</span>
+      <span class="small" id="primaryRecoHint"></span>
+    </div>
+    <div class="recos" id="recosPrimary"></div>
+
+    <div class="reco-section-head" id="secondaryHead" style="display:none">
+      <span class="pill secondary">次卡点</span>
+      <span id="secondaryRecoTitle">行动建议</span>
+      <span class="small" id="secondaryRecoHint"></span>
+    </div>
+    <div class="recos" id="recosSecondary" style="display:none"></div>
+
+    <div class="next-step">
+      <div class="ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </div>
+      <div class="txt">
+        <b>下一步：</b> <span id="nextStepText">把上面推荐的第一张卡，缩小到 30 秒内能开始的小动作，今天就做一次。</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" data-go="0" id="restart">重新诊断</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="copyResult">复制诊断报告</button>
+    </div>
+  </section>
+
+  <div class="footnote">行动诊断系统 v2 · 由「动机 × 难度 × 提示 × 反馈 × 情绪 × 清晰度」六维模型驱动</div>
+</main>
+
+<script>
+/* ───────── data ───────── */
+
+// emotional probe options
+const EMOTIONS = [
+  { t:"紧张 / 焦虑",   emoji:"😰", w:{ E:2 } },
+  { t:"厌烦 / 抗拒",   emoji:"😤", w:{ M:1, E:2 } },
+  { t:"麻木 / 没感觉", emoji:"😶", w:{ M:2, E:1 } },
+  { t:"内疚 / 自责",   emoji:"😔", w:{ M:1, E:2 } },
+  { t:"兴奋但动不起来", emoji:"😵‍💫", w:{ A:1, C:2 } },
+  { t:"觉得无聊",       emoji:"😐", w:{ M:2, F:1 } },
+  { t:"害怕做不好",     emoji:"😨", w:{ E:2, A:1 } },
+  { t:"期待 / 平静",    emoji:"🙂", w:{} }, // positive, no penalty
+];
+
+// 5-category scenarios with weights to 6 dimensions
+const SCENARIO_CATS = [
+  {
+    cat:"启动困难",
+    items:[
+      { t:"我总是不知道从哪里开始",                       w:{ A:2, C:2 } },
+      { t:"我一坐下就找借口去做别的事（刷手机、吃零食）", w:{ E:2, F:1 } },
+      { t:"我必须等\"心情对了/状态来了\"才能开始",        w:{ E:2, P:1 } },
+      { t:"想到要做就感到压力或胸闷",                     w:{ E:3 } },
+      { t:"我用\"先做准备\"（整理、计划、研究）来回避真正动手", w:{ E:2, A:1, C:1 } },
+    ]
+  },
+  {
+    cat:"执行中断",
+    items:[
+      { t:"我一开始很兴奋，几天后就中断了",     w:{ F:2, M:1 } },
+      { t:"我做一半总觉得不够好，删掉重来",     w:{ E:2, C:1 } },
+      { t:"我经常被消息/通知/社交媒体打断",     w:{ P:2, A:1 } },
+      { t:"我做了一次就觉得\"今天够了，明天再做\"", w:{ M:1, F:1, C:1 } },
+      { t:"我同时开了好几件事，但没一件做完",   w:{ C:2, A:1 } },
+    ]
+  },
+  {
+    cat:"完美主义",
+    items:[
+      { t:"我担心做了也做不好，干脆不做",                 w:{ E:2, A:1 } },
+      { t:"我看到别人做得比我好就放弃",                   w:{ E:2, M:1 } },
+      { t:"我觉得\"要做就要做到 100 分，不然不如不做\"",  w:{ E:2, C:1, A:1 } },
+      { t:"我反复修改细节，迟迟不能\"完成\"",             w:{ C:2, E:1, F:1 } },
+    ]
+  },
+  {
+    cat:"提示/记忆",
+    items:[
+      { t:"我经常忘记做",                       w:{ P:2 } },
+      { t:"我把它放进 to-do list 但从不打开",   w:{ P:2, M:1 } },
+      { t:"我的计划写得很详细，但很少执行",     w:{ A:1, P:1, M:1, C:1 } },
+    ]
+  },
+  {
+    cat:"情绪/认知",
+    items:[
+      { t:"我觉得任务太大，一想到就逃避",       w:{ A:2, E:1, C:1 } },
+      { t:"我失败后会强烈自责",                 w:{ M:1, E:2, F:1 } },
+      { t:"我觉得\"现在做也来不及了，干脆放弃\"", w:{ M:2, E:1 } },
+      { t:"我做这件事时感到无聊或痛苦",         w:{ M:2, F:1, E:1 } },
+      { t:"我做完没有什么反馈，感觉没意义",     w:{ F:2, M:1 } },
+    ]
+  },
+];
+
+// flat list for indexing
+const SCENARIOS = SCENARIO_CATS.flatMap(c => c.items);
+
+// 6-dimension rating questions
+const RATES = [
+  { k:"M", q:"我真的想做这件事（不是\"应该做\"）",            sub:"动机：内在驱动力是否足够" },
+  { k:"A", q:"这件事对我来说足够简单，知道具体怎么做",        sub:"难度：能力能否轻松启动" },
+  { k:"P", q:"我知道自己什么时候、在哪里会做",                sub:"提示：是否有明确触发场景" },
+  { k:"F", q:"我做完后能获得即时反馈或进度感",                sub:"反馈：完成后是否值得重复" },
+  { k:"E", q:"想到这件事，我更多感到期待而不是压力或抗拒",    sub:"情绪：是否被负面情绪阻塞" },
+  { k:"C", q:"我清楚\"做完\"是什么样，能描述具体下一步",      sub:"清晰度：目标和路径是否清楚" },
+];
+
+// 6 result types
+const RESULTS = {
+  M: {
+    key: "动机不足",
+    body: "你不是不行，而是这个行动还没有和你真正想要的东西连接起来。先不要急着执行，先找到「我为什么愿意现在做一点点」。",
+    cards: [
+      { t:"写下你的真实理由", d:"3 句话回答：完成这件事之后，我的生活会有什么不同？" },
+      { t:"找一个榜样问问",   d:"找一个做得好的人，问他坚持下来的真实动机是什么" },
+      { t:"和未来的你挂钩",   d:"把这件事和你 1 年后想成为的样子挂在一起" },
+    ],
+    next:"今晚花 5 分钟写一句话：完成这件事之后，我的生活会有什么不同？"
+  },
+  A: {
+    key: "行动太难",
+    body: "你当前最大的卡点是：动作太大。不是你懒，而是这个任务一出现，大脑就觉得成本太高。先把它缩小到 30 秒以内。",
+    cards: [
+      { t:"砍到 2 分钟版本", d:"把任务缩小到 2 分钟内能完成的最小版本，今天就试" },
+      { t:"提前准备好环境", d:"前一晚把工具、材料、桌面全部准备好，启动即开干" },
+      { t:"只承诺第一步",   d:"只承诺做第一步，做完允许自己立刻停" },
+    ],
+    next:"今天就做一次：把目标改写成「30 秒内能开始的第一个动作」。"
+  },
+  P: {
+    key: "提示不清",
+    body: "你可能不是忘性大，而是没有一个明确的触发时刻。行动需要被某个场景提醒，而不是悬在计划里。",
+    cards: [
+      { t:"绑定到日常之后", d:"把行动绑在已有习惯之后（如：刷牙后写 3 句话）" },
+      { t:"用空间作信号",   d:"约定一个固定地点专门做这件事，一坐下就开始" },
+      { t:"让提示物可见",   d:"把视觉提醒贴在屏幕边、镜子上、门口必经之处" },
+    ],
+    next:"今晚选一个稳定的日常动作（如：泡咖啡），把目标行动绑在它后面。"
+  },
+  F: {
+    key: "反馈不足",
+    body: "你能开始，但很快中断，可能是因为大脑没有获得「值得重复」的感觉。你需要一个即时的小奖励。",
+    cards: [
+      { t:"立刻打勾",   d:"完成后立刻在纸上画一个勾或贴一个贴纸，让进度可见" },
+      { t:"告诉一个人", d:"做完后私聊告诉一个具体的人（不是发朋友圈）" },
+      { t:"预设小奖励", d:"提前设计好做完后的小奖励（一杯咖啡、10 分钟散步）" },
+    ],
+    next:"今天做完之后，立刻在纸上打一个勾——别小看这一笔。"
+  },
+  E: {
+    key: "情绪阻塞",
+    body: "你不是不能行动，而是这件事在你心里有结。想到它就紧绷、抗拒、内疚——这种情绪会消耗掉所有行动力。先处理感受，再处理任务。",
+    cards: [
+      { t:"先 3 分钟书写", d:"做之前先 3 分钟自由书写：心里到底在想什么、怕什么" },
+      { t:"自我对话",     d:"对自己说一句：「拖延是有原因的，不是我不行」" },
+      { t:"给自己允许",   d:"承诺：这次做完，不管结果如何都不批评自己" },
+    ],
+    next:"今天先不做任务。先 3 分钟写下：「我害怕的到底是什么？」——只写给自己看。"
+  },
+  C: {
+    key: "目标模糊",
+    body: "你以为自己「知道」要做什么，但其实只是一个模糊的方向。大脑面对模糊任务时会自动回避。先把目标变成一个具体的、可见的「完成画面」。",
+    cards: [
+      { t:"写完成画面",   d:"用一句话写下：做完之后我会看到/拿到什么具体的东西" },
+      { t:"加数字和期限", d:"把目标改写成有数字、有期限的版本（如：本周 1 篇 500 字）" },
+      { t:"拆成可见清单", d:"把过程拆成 3-5 步的清单，让「完成」变得肉眼可见" },
+    ],
+    next:"今晚用一句话写下：「如果我把这件事做完，我桌上/屏幕上会出现什么？」"
+  },
+};
+
+const NAMES = { M:"动机", A:"难度", P:"提示", F:"反馈", E:"情绪", C:"清晰度" };
+
+/* ───────── state ───────── */
+const state = {
+  view: 0,
+  goal:"", time:"", why:"",
+  emotions: new Set(),
+  scenarios: new Set(),
+  rates: { M:0, A:0, P:0, F:0, E:0, C:0 },
+};
+
+/* ───────── render emotions ───────── */
+const emoWrap = document.getElementById('emotions');
+EMOTIONS.forEach((e, i) => {
+  const lab = document.createElement('label');
+  lab.className = 'chip';
+  lab.innerHTML = `
+    <input type="checkbox" data-i="${i}" />
+    <span class="emoji">${e.emoji}</span>
+    <span class="text">${e.t}</span>
+  `;
+  emoWrap.appendChild(lab);
+  const inp = lab.querySelector('input');
+  inp.addEventListener('change', () => {
+    if(inp.checked){ state.emotions.add(i); lab.classList.add('on') }
+    else{ state.emotions.delete(i); lab.classList.remove('on') }
+  });
+});
+
+/* ───────── render scenarios (categorized) ───────── */
+const scWrap = document.getElementById('scenarios');
+let flatIdx = 0;
+SCENARIO_CATS.forEach((cat, ci) => {
+  const head = document.createElement('div');
+  head.className = 'cat-head';
+  head.innerHTML = `<span class="num">${ci+1}</span> ${cat.cat}`;
+  scWrap.appendChild(head);
+
+  const grid = document.createElement('div');
+  grid.className = 'checks';
+  cat.items.forEach((s) => {
+    const myIdx = flatIdx++;
+    const lab = document.createElement('label');
+    lab.className = 'check';
+    lab.innerHTML = `
+      <input type="checkbox" data-i="${myIdx}" />
+      <span class="box">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+      </span>
+      <span class="text">${s.t}</span>
+    `;
+    grid.appendChild(lab);
+    const inp = lab.querySelector('input');
+    inp.addEventListener('change', () => {
+      if(inp.checked){ state.scenarios.add(myIdx); lab.classList.add('checked') }
+      else{ state.scenarios.delete(myIdx); lab.classList.remove('checked') }
+      document.getElementById('scCount').textContent = state.scenarios.size;
+    });
+  });
+  scWrap.appendChild(grid);
+});
+
+/* ───────── render rate blocks ───────── */
+const rateWrap = document.getElementById('rateList');
+RATES.forEach(r => {
+  const div = document.createElement('div');
+  div.className = 'rate-block';
+  div.innerHTML = `
+    <div class="rate-q">
+      <div class="qt"><span class="dim-tag">${r.k}</span>${r.q}<small>${r.sub}</small></div>
+      <div class="scale" data-k="${r.k}">
+        ${[1,2,3,4,5].map(n => `<button data-n="${n}">${n}</button>`).join('')}
+      </div>
+    </div>
+    <div class="scale-legend"><span>完全不符合</span><span>完全符合</span></div>
+  `;
+  rateWrap.appendChild(div);
+  div.querySelectorAll('.scale button').forEach(b => {
+    b.addEventListener('click', () => {
+      const k = b.parentElement.dataset.k;
+      const n = parseInt(b.dataset.n);
+      state.rates[k] = n;
+      b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      checkRatesReady();
+    });
+  });
+});
+function checkRatesReady(){
+  const allDone = Object.values(state.rates).every(v => v > 0);
+  document.getElementById('goResult').disabled = !allDone;
+}
+checkRatesReady();
+
+/* ───────── navigation ───────── */
+const views = document.querySelectorAll('.view');
+const segs = document.querySelectorAll('#progress .seg');
+function goView(n){
+  if(n === 4) renderResult();
+  state.view = n;
+  views.forEach(v => v.classList.toggle('active', +v.dataset.view === n));
+  segs.forEach((s, i) => {
+    s.classList.toggle('done', i < n);
+    s.classList.toggle('curr', i === n);
+  });
+  document.getElementById('stepNum').textContent = String(n+1).padStart(2,'0');
+  document.getElementById('stage').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+document.querySelectorAll('[data-go]').forEach(b => {
+  b.addEventListener('click', () => {
+    if(b.id === 'restart'){ resetAll(); }
+    if(state.view === 1){
+      state.goal = document.getElementById('q-goal').value;
+      state.time = document.getElementById('q-time').value;
+      state.why  = document.getElementById('q-why').value;
+    }
+    goView(parseInt(b.dataset.go));
+  });
+});
+
+/* ───────── result computation ───────── */
+function computeResult(){
+  // base scores from rating (1-5, lower = worse)
+  const scores = { ...state.rates };
+
+  // accumulate scenario weights
+  const adj = { M:0, A:0, P:0, F:0, E:0, C:0 };
+  state.scenarios.forEach(i => {
+    const w = SCENARIOS[i].w;
+    for(const k in w){ adj[k] += w[k]; }
+  });
+
+  // accumulate emotion weights
+  state.emotions.forEach(i => {
+    const w = EMOTIONS[i].w;
+    for(const k in w){ adj[k] += w[k]; }
+  });
+
+  // normalize final score: each weight unit subtracts 0.25
+  const final = {};
+  for(const k of ['M','A','P','F','E','C']){
+    final[k] = Math.max(1, Math.min(5, scores[k] - adj[k] * 0.25));
+  }
+
+  // sort dims by score ascending — worst first
+  const sorted = Object.entries(final).sort((a,b) => a[1] - b[1]);
+  const worst = sorted[0][0];
+  const second = sorted[1][0];
+  const gap = sorted[1][1] - sorted[0][1];
+  // if second is close to first (gap < 0.6), it's also significant
+  const showSecondary = gap < 0.6;
+
+  const total = Math.round(Object.values(final).reduce((a,b)=>a+b,0));
+  return { final, worst, second, showSecondary, total };
+}
+
+function renderResult(){
+  const { final, worst, second, showSecondary, total } = computeResult();
+  const rPrim = RESULTS[worst];
+  const rSec = RESULTS[second];
+
+  document.getElementById('resKey').innerHTML = `<span>主要卡点：</span>${rPrim.key}`;
+  document.getElementById('resBody').textContent = rPrim.body;
+  document.getElementById('nextStepText').textContent = rPrim.next;
+
+  // secondary block
+  if(showSecondary){
+    document.getElementById('resSec').style.display = 'block';
+    document.getElementById('resSecText').textContent = `${rSec.key}（与主卡点叠加影响）`;
+    document.getElementById('secondaryHead').style.display = 'flex';
+    document.getElementById('recosSecondary').style.display = 'grid';
+  } else {
+    document.getElementById('resSec').style.display = 'none';
+    document.getElementById('secondaryHead').style.display = 'none';
+    document.getElementById('recosSecondary').style.display = 'none';
+  }
+
+  // ring (out of 30)
+  const pct = total / 30;
+  const dash = 2 * Math.PI * 50;
+  const ring = document.getElementById('ringFG');
+  setTimeout(() => { ring.setAttribute('stroke-dashoffset', dash * (1 - pct)); }, 200);
+  document.getElementById('ringVal').textContent = total;
+
+  // bars (6 dims)
+  const bars = document.getElementById('bars');
+  bars.innerHTML = '';
+  for(const k of ['M','A','P','F','E','C']){
+    const v = final[k];
+    const isWeak = k === worst;
+    const isWeak2 = showSecondary && k === second;
+    const row = document.createElement('div');
+    row.className = 'bar-row' + (isWeak ? ' weak' : isWeak2 ? ' weak2' : '');
+    row.innerHTML = `
+      <div class="name">${NAMES[k]}</div>
+      <div class="track"><div class="fill"></div></div>
+      <div class="num">${v.toFixed(1)}</div>
+    `;
+    bars.appendChild(row);
+    setTimeout(() => { row.querySelector('.fill').style.width = (v/5*100) + '%'; }, 300);
+  }
+
+  // emotional snapshot
+  if(state.emotions.size > 0){
+    const labels = Array.from(state.emotions).map(i => EMOTIONS[i].t);
+    document.getElementById('emoSnapshot').style.display = 'block';
+    document.getElementById('emoSnapshot').innerHTML =
+      `<b>你的情绪信号：</b>${labels.join(' · ')}<br>` +
+      `<span style="color:var(--ink-3);font-size:12px">这些感受不是矫情，是大脑在告诉你"这件事让我不安全"。诊断推荐已经考虑了这些信号。</span>`;
+  } else {
+    document.getElementById('emoSnapshot').style.display = 'none';
+  }
+
+  // primary recos
+  document.getElementById('primaryRecoTitle').textContent = `针对【${rPrim.key}】，今天可以试`;
+  document.getElementById('primaryRecoHint').textContent = `· 挑 1 件最有共鸣的开始`;
+  const recoP = document.getElementById('recosPrimary');
+  recoP.innerHTML = '';
+  rPrim.cards.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'reco';
+    d.innerHTML = `<div class="head"><span class="dot"></span>${c.t}</div><div class="desc">${c.d}</div>`;
+    recoP.appendChild(d);
+  });
+
+  // secondary recos
+  if(showSecondary){
+    document.getElementById('secondaryRecoTitle').textContent = `【${rSec.key}】也值得留意`;
+    document.getElementById('secondaryRecoHint').textContent = `· 主卡点稳定后再来`;
+    const recoS = document.getElementById('recosSecondary');
+    recoS.innerHTML = '';
+    rSec.cards.forEach(c => {
+      const d = document.createElement('div');
+      d.className = 'reco secondary';
+      d.innerHTML = `<div class="head"><span class="dot"></span>${c.t}</div><div class="desc">${c.d}</div>`;
+      recoS.appendChild(d);
+    });
+  }
+
+  // date
+  const dt = new Date();
+  document.getElementById('resultDate').textContent =
+    `${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')} 生成`;
+}
+
+function resetAll(){
+  state.goal = state.time = state.why = "";
+  state.emotions.clear();
+  state.scenarios.clear();
+  state.rates = { M:0, A:0, P:0, F:0, E:0, C:0 };
+  document.getElementById('q-goal').value = "";
+  document.getElementById('q-time').value = "";
+  document.getElementById('q-why').value = "";
+  document.querySelectorAll('#emotions input').forEach(i => { i.checked = false; i.parentElement.classList.remove('on') });
+  document.querySelectorAll('#scenarios input').forEach(i => { i.checked = false; i.parentElement.classList.remove('checked') });
+  document.querySelectorAll('#rateList .scale button').forEach(b => b.classList.remove('on'));
+  document.getElementById('scCount').textContent = '0';
+  checkRatesReady();
+}
+
+/* ───── copy report ───── */
+document.getElementById('copyResult').addEventListener('click', async () => {
+  const { final, worst, second, showSecondary, total } = computeResult();
+  const rPrim = RESULTS[worst];
+  const rSec = RESULTS[second];
+  const emoLabels = Array.from(state.emotions).map(i => EMOTIONS[i].t);
+
+  const lines = [
+    `📋 行动诊断报告 v2`,
+    ``,
+    `目标：${state.goal || '（未填写）'}`,
+    `已拖延：${state.time || '—'}`,
+    `想改变的原因：${state.why || '—'}`,
+    emoLabels.length ? `情绪信号：${emoLabels.join(' · ')}` : ``,
+    ``,
+    `─── 六维评分 ───`,
+    `动机 ${final.M.toFixed(1)} · 难度 ${final.A.toFixed(1)} · 提示 ${final.P.toFixed(1)}`,
+    `反馈 ${final.F.toFixed(1)} · 情绪 ${final.E.toFixed(1)} · 清晰度 ${final.C.toFixed(1)}`,
+    `综合行动力：${total}/30`,
+    ``,
+    `主要卡点：${rPrim.key}`,
+    rPrim.body,
+    ``,
+    showSecondary ? `次要卡点：${rSec.key}（叠加影响）` : ``,
+    showSecondary ? rSec.body : ``,
+    ``,
+    `行动建议（主）：${rPrim.cards.map(c => c.t).join(' · ')}`,
+    showSecondary ? `行动建议（次）：${rSec.cards.map(c => c.t).join(' · ')}` : ``,
+    ``,
+    `下一步：${rPrim.next}`,
+  ].filter(Boolean).join('\n');
+
+  try{
+    await navigator.clipboard.writeText(lines);
+    const btn = document.getElementById('copyResult');
+    const old = btn.textContent;
+    btn.textContent = '✓ 已复制到剪贴板';
+    setTimeout(() => btn.textContent = old, 1800);
+  }catch(e){
+    alert(lines);
+  }
+});
+</script>
+</body>
+</html>
